@@ -3039,7 +3039,8 @@ static void init(void)
     ioRegisterHandler(IO_BDM_STARTUP_LIST, &bdmStartupListUpdate);
     cacheInit();
 
-    gSelectButton = (InitConsoleRegionData() == CONSOLE_REGION_JAPAN) ? KEY_CIRCLE : KEY_CROSS;
+    gSelectButton = (InitConsoleRegionData() == CONSOLE_REGION_JAPAN ||
+                     InitConsoleRegionData() == CONSOLE_REGION_CHINA) ? KEY_CIRCLE : KEY_CROSS;
 
     int padStatus = 0;
     while (!padStatus)
