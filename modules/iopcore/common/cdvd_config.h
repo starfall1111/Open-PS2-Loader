@@ -61,6 +61,14 @@ struct cdvdman_settings_smb
     };
 } __attribute__((packed));
 
+// UDPFS Files on the OPL core: the server handle of the ISO the menu keeps open on udpfs_ioman
+// (fileXioIoctl2 0x80). udpfs_fhi reads 512-byte sectors of it after the reset.
+struct cdvdman_settings_udpfs
+{
+    struct cdvdman_settings_common common;
+    int iso_handle;
+} __attribute__((packed));
+
 #define BDM_MAX_FILES 1  // ISO
 #define BDM_MAX_FRAGS 64 // 64 * 8bytes = 512bytes
 

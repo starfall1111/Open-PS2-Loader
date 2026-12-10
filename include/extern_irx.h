@@ -132,6 +132,16 @@ IMPORT_BIN2C(udptty_ingame_irx);
 
 IMPORT_BIN2C(udnl_irx);
 
+IMPORT_BIN2C(udpfs_cdvdman_irx);
+
+IMPORT_BIN2C(udpfs_fhi_irx);
+
+IMPORT_BIN2C(udpfs_ioman_irx);
+
+IMPORT_BIN2C(udpfs_ministack_irx);
+
+IMPORT_BIN2C(udpfs_smap_irx);
+
 IMPORT_BIN2C(usbd_irx);
 
 IMPORT_BIN2C(usbmass_bd_irx);

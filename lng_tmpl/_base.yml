@@ -170,6 +170,8 @@ gui_strings:
   string: ETH Start Mode
 - label: APPMODE
   string: Applications Start Mode
+- label: UDPFSMODE
+  string: UDPFS Start Mode
 - label: AUTO
   string: Auto
 - label: MANUAL

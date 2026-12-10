@@ -392,6 +392,7 @@ void sysExecExit(void)
 #define CORE_IRX_DECI2  0x40
 #define CORE_IRX_ILINK  0x80
 #define CORE_IRX_MX4SIO 0x100
+#define CORE_IRX_UDPFS  0x200
 
 typedef struct
 {
@@ -477,6 +478,8 @@ static unsigned int sendIrxKernelRAM(const char *startup, const char *mode_str, 
         modules |= CORE_IRX_HDD;
     else if (!strcmp(mode_str, "ETH_MODE"))
         modules |= CORE_IRX_ETH | CORE_IRX_SMB;
+    else if (!strcmp(mode_str, "UDPFS_MODE"))
+        modules |= CORE_IRX_UDPFS;
     else
         modules |= CORE_IRX_HDD;
 
@@ -531,6 +534,14 @@ static unsigned int sendIrxKernelRAM(const char *startup, const char *mode_str, 
     if (modules & CORE_IRX_SMB) {
         irxptr_tab[modcount].info = size_smbinit_irx | SET_OPL_MOD_ID(OPL_MODULE_ID_SMBINIT);
         irxptr_tab[modcount++].ptr = (void *)&smbinit_irx;
+    }
+    if (modules & CORE_IRX_UDPFS) {
+        irxptr_tab[modcount].info = size_udpfs_smap_irx | SET_OPL_MOD_ID(OPL_MODULE_ID_UDPFS_SMAP);
+        irxptr_tab[modcount++].ptr = (void *)&udpfs_smap_irx;
+        irxptr_tab[modcount].info = size_udpfs_ministack_irx | SET_OPL_MOD_ID(OPL_MODULE_ID_UDPFS_MINISTACK);
+        irxptr_tab[modcount++].ptr = (void *)&udpfs_ministack_irx;
+        irxptr_tab[modcount].info = size_udpfs_fhi_irx | SET_OPL_MOD_ID(OPL_MODULE_ID_UDPFS_FHI);
+        irxptr_tab[modcount++].ptr = (void *)&udpfs_fhi_irx;
     }
 
     if (modules & CORE_IRX_VMC) {

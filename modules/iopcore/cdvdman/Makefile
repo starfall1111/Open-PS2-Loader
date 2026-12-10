@@ -51,6 +51,14 @@ IOP_CFLAGS += -DDEV9_DEBUG
 endif
 endif
 
+ifeq ($(USE_UDPFS),1)
+IOP_BIN  = udpfs_cdvdman.irx
+IOP_OBJS_DIR = obj.udpfs/
+IOP_OBJS += device-udpfs.o
+IOP_CFLAGS += -DUDPFS_DRIVER
+USE_DEV9 = 1
+endif
+
 IOP_INCS += -I../common
 
 ifeq ($(IOPCORE_DEBUG),1)

@@ -28,6 +28,7 @@
 #include "include/supportbase.h"
 #include "include/bdmsupport.h"
 #include "include/ethsupport.h"
+#include "include/udpfssupport.h"
 #include "include/hddsupport.h"
 #include "include/appsupport.h"
 
@@ -132,6 +133,7 @@ int gHDDSpindown;
 int gBDMStartMode;
 int gHDDStartMode;
 int gETHStartMode;
+int gUDPFSStartMode;
 int gAPPStartMode;
 int bdmCacheSize;
 int hddCacheSize;
@@ -397,6 +399,8 @@ void initSupport(item_list_t *itemList, int mode, int force_reinit)
         startMode = gBDMStartMode;
     else if (mode == ETH_MODE)
         startMode = gETHStartMode;
+    else if (mode == UDPFS_MODE)
+        startMode = gUDPFSStartMode;
     else if (mode == HDD_MODE)
         startMode = gHDDStartMode;
     else if (mode == APP_MODE)
@@ -425,6 +429,7 @@ static void initAllSupport(int force_reinit)
 {
     bdmEnumerateDevices();
     initSupport(ethGetObject(0), ETH_MODE, force_reinit || (gNetworkStartup >= ERROR_ETH_SMB_CONN));
+    initSupport(udpfsGetObject(0), UDPFS_MODE, force_reinit);
     initSupport(hddGetObject(0), HDD_MODE, force_reinit);
     initSupport(appGetObject(0), APP_MODE, force_reinit);
 }
@@ -952,6 +957,7 @@ static void _loadConfig()
             configGetInt(configOPL, CONFIG_OPL_BDM_MODE, &gBDMStartMode);
             configGetInt(configOPL, CONFIG_OPL_HDD_MODE, &gHDDStartMode);
             configGetInt(configOPL, CONFIG_OPL_ETH_MODE, &gETHStartMode);
+            configGetInt(configOPL, CONFIG_OPL_UDPFS_MODE, &gUDPFSStartMode);
             configGetInt(configOPL, CONFIG_OPL_APP_MODE, &gAPPStartMode);
             configGetInt(configOPL, CONFIG_OPL_ENABLE_ILINK, &gEnableILK);
             configGetInt(configOPL, CONFIG_OPL_ENABLE_MX4SIO, &gEnableMX4SIO);
@@ -1119,6 +1125,7 @@ static void _saveConfig()
         configSetInt(configOPL, CONFIG_OPL_BDM_MODE, gBDMStartMode);
         configSetInt(configOPL, CONFIG_OPL_HDD_MODE, gHDDStartMode);
         configSetInt(configOPL, CONFIG_OPL_ETH_MODE, gETHStartMode);
+        configSetInt(configOPL, CONFIG_OPL_UDPFS_MODE, gUDPFSStartMode);
         configSetInt(configOPL, CONFIG_OPL_APP_MODE, gAPPStartMode);
         configSetInt(configOPL, CONFIG_OPL_BDM_CACHE, bdmCacheSize);
         configSetInt(configOPL, CONFIG_OPL_HDD_CACHE, hddCacheSize);
@@ -1763,6 +1770,7 @@ static void setDefaults(void)
     gBDMStartMode = START_MODE_DISABLED;
     gHDDStartMode = START_MODE_DISABLED;
     gETHStartMode = START_MODE_DISABLED;
+    gUDPFSStartMode = START_MODE_DISABLED;
     gAPPStartMode = START_MODE_DISABLED;
 
     gEnableILK = 0;

@@ -8,6 +8,7 @@
 */
 
 #include <iopcontrol.h>
+#include <string.h>
 
 #include "ee_core.h"
 #include "iopmgr.h"
@@ -134,6 +135,18 @@ static void ResetIopSpecial(const char *args, unsigned int arglen)
 #endif
             LoadOPLModule(OPL_MODULE_ID_SMBINIT, 0, 0, NULL);
             break;
+        case UDPFS_FILE_MODE: {
+            // Reload the UDPFS chain after the reset. dev9 comes from udpfs_cdvdman; the last module is
+            // udpfs_fhi, which reads the ISO by the server handle the menu kept open. The server is found
+            // by broadcast, so the driver needs only the PS2's static IP as the "ip=" argument.
+            char ipArg[3 + sizeof(config->g_ps2_ip)];
+            _strcpy(ipArg, "ip=");
+            _strcpy(&ipArg[3], config->g_ps2_ip);
+            if (LoadOPLModule(OPL_MODULE_ID_UDPFS_SMAP, 0, 0, NULL) > 0 &&
+                LoadOPLModule(OPL_MODULE_ID_UDPFS_MINISTACK, 0, strlen(ipArg) + 1, ipArg) > 0)
+                LoadOPLModule(OPL_MODULE_ID_UDPFS_FHI, 0, 0, NULL);
+            break;
+        }
         case HDD_MODE:
             break;
         case BDM_ILK_MODE:
