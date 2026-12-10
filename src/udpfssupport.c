@@ -184,13 +184,12 @@ static void udpfsRenameGame(item_list_t *itemList, int id, char *newName)
 
 static void udpfsLaunchGame(item_list_t *itemList, int id, config_set_t *configSet)
 {
-    int index, compatmask, result;
+    int index, compatmask;
     int EnablePS2Logo = 0;
     char partname[256], filename[32];
     base_game_info_t *game = &udpfsGames[id];
     struct cdvdman_settings_udpfs *settings;
     u32 layer1_start;
-    u64 isoBytes = 0;
 
     compatmask = sbPrepare(game, configSet, size_udpfs_cdvdman_irx, udpfs_cdvdman_irx, &index);
     if (compatmask < 0) // patch zone not found: `index` is unset
@@ -199,17 +198,8 @@ static void udpfsLaunchGame(item_list_t *itemList, int id, config_set_t *configS
 
     sbCreatePath(game, partname, udpfsPrefix, "/", 0);
 
-    // Size bounds cdvdman's out-of-range reads; an unknown size keeps the driver on the PVD.
-    int fd = open(partname, O_RDONLY, 0666);
-    if (fd >= 0) {
-        s64 bytes = lseek64(fd, 0, SEEK_END);
-        if (bytes > 0)
-            isoBytes = (u64)bytes;
-        close(fd);
-    }
-
     if (gPS2Logo) {
-        fd = open(partname, O_RDONLY, 0666);
+        int fd = open(partname, O_RDONLY, 0666);
         if (fd >= 0) {
             EnablePS2Logo = CheckPS2Logo(fd, 0);
             close(fd);
@@ -226,8 +216,9 @@ static void udpfsLaunchGame(item_list_t *itemList, int id, config_set_t *configS
     }
     settings->common.layer1_start = layer1_start;
 
-    if ((result = sbLoadCheats(udpfsPrefix, game->startup)) < 0) {
-        switch (result) {
+    int cheatRes;
+    if ((cheatRes = sbLoadCheats(udpfsPrefix, game->startup)) < 0) {
+        switch (cheatRes) {
             case -ENOENT:
                 guiWarning(_l(_STR_NO_CHEATS_FOUND), 10);
                 break;
