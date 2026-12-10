@@ -21,6 +21,11 @@ enum OPL_MODULE_ID {
     OPL_MODULE_ID_SMAP,
     OPL_MODULE_ID_SMBINIT,
 
+    // UDPFS Files mode modules（菜单链 smap -> ministack -> ioman；游戏内 fhi）
+    OPL_MODULE_ID_UDPFS_SMAP,
+    OPL_MODULE_ID_UDPFS_MINISTACK,
+    OPL_MODULE_ID_UDPFS_FHI,
+
     // VMC module
     OPL_MODULE_ID_MCEMU,
 

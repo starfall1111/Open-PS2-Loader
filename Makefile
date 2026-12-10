@@ -72,7 +72,7 @@ endif
 endif
 
 FRONTEND_OBJS = pad.o xparam.o fntsys.o renderman.o menusys.o OSDHistory.o system.o lang.o lang_internal.o config.o hdd.o dialogs.o \
-		dia.o ioman.o texcache.o artpack.o themes.o supportbase.o bdmsupport.o ethsupport.o hddsupport.o zso.o lz4.o \
+		dia.o ioman.o texcache.o artpack.o themes.o supportbase.o bdmsupport.o ethsupport.o udpfssupport.o hddsupport.o zso.o lz4.o \
 		appsupport.o popstarter_smb_vfs.o gui.o guigame.o textures.o opl.o atlas.o nbns.o httpclient.o gsm.o cheatman.o cheatconfig.o sound.o ps2cnf.o
 
 IOP_OBJS =	iomanx.o filexio.o ps2fs.o usbd.o bdmevent.o \
@@ -81,13 +81,14 @@ IOP_OBJS =	iomanx.o filexio.o ps2fs.o usbd.o bdmevent.o \
 		ps2dev9.o smsutils.o ps2ip.o smap.o isofs.o nbns-iop.o \
 		sio2man.o padman.o mcman.o mcserv.o \
 		httpclient-iop.o netman.o ps2ips.o \
+		udpfs_smap.o udpfs_ministack.o udpfs_ioman.o udpfs_fhi.o \
 		bdm_mcemu.o pfs_bdm_mcemu.o smb_mcemu.o \
 		iremsndpatch.o apemodpatch.o f2techioppatch.o rcuyapatch.o cleareffects.o resetspu.o \
 		libsd.o audsrv.o
 
 EECORE_OBJS = ee_core.o ioprp.o util.o \
 		udnl.o imgdrv.o eesync.o \
-		bdm_cdvdman.o bdm_ata_cdvdman.o IOPRP_img.o smb_cdvdman.o \
+		bdm_cdvdman.o bdm_ata_cdvdman.o IOPRP_img.o smb_cdvdman.o udpfs_cdvdman.o \
 		hdd_cdvdman.o hdd_hdpro_cdvdman.o cdvdfsv.o \
 		ingame_smstcpip.o smap_ingame.o smbman.o smbinit.o
 
@@ -314,6 +315,11 @@ clean:	download_lwNBD
 	$(MAKE) -C modules/network/smap-ingame clean
 	echo " -smbinit"
 	$(MAKE) -C modules/network/smbinit clean
+	echo " -udpfs"
+	$(MAKE) -C modules/network/udpfs_smap clean
+	$(MAKE) -C modules/network/udpfs_ministack clean
+	$(MAKE) -C modules/network/udpfs_ioman clean
+	$(MAKE) -C modules/network/udpfs_fhi clean
 	echo " -nbns"
 	$(MAKE) -C modules/network/nbns clean
 	echo " -httpclient"
@@ -463,6 +469,12 @@ modules/iopcore/cdvdman/smb_cdvdman.irx: modules/iopcore/cdvdman
 	$(MAKE) $(CDVDMAN_PS2LOGO_FLAGS) $(CDVDMAN_DEBUG_FLAGS) USE_SMB=1 -C $< all
 
 $(EE_ASM_DIR)smb_cdvdman.c: modules/iopcore/cdvdman/smb_cdvdman.irx | $(EE_ASM_DIR)
+	$(BIN2C) $< $@ $(*F)_irx
+
+modules/iopcore/cdvdman/udpfs_cdvdman.irx: modules/iopcore/cdvdman
+	$(MAKE) $(CDVDMAN_PS2LOGO_FLAGS) $(CDVDMAN_DEBUG_FLAGS) USE_UDPFS=1 -C $< all
+
+$(EE_ASM_DIR)udpfs_cdvdman.c: modules/iopcore/cdvdman/udpfs_cdvdman.irx | $(EE_ASM_DIR)
 	$(BIN2C) $< $@ $(*F)_irx
 
 modules/iopcore/cdvdman/hdd_cdvdman.irx: modules/iopcore/cdvdman
@@ -665,6 +677,32 @@ modules/network/smbinit/smbinit.irx: modules/network/smbinit
 	$(MAKE) -C $<
 
 $(EE_ASM_DIR)smbinit.c: modules/network/smbinit/smbinit.irx | $(EE_ASM_DIR)
+	$(BIN2C) $< $@ $(*F)_irx
+
+# UDPFS 传输链（协议层 vendored 自 RiptOPL，不自创包格式）：
+# 菜单态 udpfs_smap -> udpfs_ministack(ip=) -> udpfs_ioman（"udpfs:" 文件系统）；游戏内 udpfs_fhi 读盘。
+modules/network/udpfs_smap/udpfs_smap.irx: modules/network/udpfs_smap
+	$(MAKE) -C $<
+
+$(EE_ASM_DIR)udpfs_smap.c: modules/network/udpfs_smap/udpfs_smap.irx | $(EE_ASM_DIR)
+	$(BIN2C) $< $@ $(*F)_irx
+
+modules/network/udpfs_ministack/udpfs_ministack.irx: modules/network/udpfs_ministack
+	$(MAKE) -C $<
+
+$(EE_ASM_DIR)udpfs_ministack.c: modules/network/udpfs_ministack/udpfs_ministack.irx | $(EE_ASM_DIR)
+	$(BIN2C) $< $@ $(*F)_irx
+
+modules/network/udpfs_ioman/udpfs_ioman.irx: modules/network/udpfs_ioman
+	$(MAKE) -C $<
+
+$(EE_ASM_DIR)udpfs_ioman.c: modules/network/udpfs_ioman/udpfs_ioman.irx | $(EE_ASM_DIR)
+	$(BIN2C) $< $@ $(*F)_irx
+
+modules/network/udpfs_fhi/udpfs_fhi.irx: modules/network/udpfs_fhi
+	$(MAKE) -C $<
+
+$(EE_ASM_DIR)udpfs_fhi.c: modules/network/udpfs_fhi/udpfs_fhi.irx | $(EE_ASM_DIR)
 	$(BIN2C) $< $@ $(*F)_irx
 
 $(EE_ASM_DIR)ps2atad.c: $(PS2SDK)/iop/irx/ata_bd.irx | $(EE_ASM_DIR)

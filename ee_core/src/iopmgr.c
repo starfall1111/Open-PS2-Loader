@@ -10,6 +10,7 @@
 #include <iopcontrol.h>
 #include <sifcmd.h>
 #include <sifdma.h>
+#include <string.h>
 
 #include "ee_core.h"
 #include "iopmgr.h"
@@ -272,6 +273,17 @@ static void ResetIopSpecial(const char *args, unsigned int arglen)
 #endif
             LoadOPLModule(OPL_MODULE_ID_SMBINIT, 0, 0, NULL);
             break;
+        case UDPFS_FILE_MODE: {
+            // 复位后重新加载 UDPFS 链。dev9 由 udpfs_cdvdman 提供；最后一个模块是 udpfs_fhi，
+            // 凭菜单保持打开的服务器句柄读 ISO。服务器靠广播发现，驱动只需 PS2 静态 IP 作为 "ip=" 参数。
+            char ipArg[3 + sizeof(config->g_ps2_ip)];
+            strcpy(ipArg, "ip=");
+            strcpy(&ipArg[3], config->g_ps2_ip);
+            if (LoadOPLModule(OPL_MODULE_ID_UDPFS_SMAP, 0, 0, NULL) > 0 &&
+                LoadOPLModule(OPL_MODULE_ID_UDPFS_MINISTACK, 0, strlen(ipArg) + 1, ipArg) > 0)
+                LoadOPLModule(OPL_MODULE_ID_UDPFS_FHI, 0, 0, NULL);
+            break;
+        }
         case HDD_MODE:
         case BDM_HDD_MODE:
             /* 仅白名单游戏（EnableHddUsbd）加载 USBD，与 EE 侧打包条件一致。 */

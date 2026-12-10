@@ -75,6 +75,7 @@ enum GAME_MODE {
     BDM_HDD_MODE,
     ETH_MODE,
     HDD_MODE,
+    UDPFS_FILE_MODE,
 };
 
 extern int EnableDebug;

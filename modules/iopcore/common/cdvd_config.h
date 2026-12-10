@@ -63,6 +63,14 @@ struct cdvdman_settings_smb
     };
 } __attribute__((packed));
 
+// UDPFS Files on the OPL core: 菜单在 udpfs_ioman 上保持打开的 ISO 服务器句柄
+// （fileXioIoctl2 0x80）。复位后 udpfs_fhi 凭该句柄读 512 字节扇区。
+struct cdvdman_settings_udpfs
+{
+    struct cdvdman_settings_common common;
+    int iso_handle;
+} __attribute__((packed));
+
 #define BDM_MAX_FILES 1  // ISO
 
 struct cdvdman_fragfile

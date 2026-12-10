@@ -170,6 +170,8 @@ gui_strings:
   string: SMB启动模式
 - label: APPMODE
   string: APPS & PS1启动模式
+- label: UDPFSMODE
+  string: UDPFS启动模式
 - label: AUTO
   string: 自动
 - label: MANUAL

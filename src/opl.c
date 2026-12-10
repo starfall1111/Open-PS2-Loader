@@ -29,6 +29,7 @@
 #include "include/artpack.h"
 #include "include/bdmsupport.h"
 #include "include/ethsupport.h"
+#include "include/udpfssupport.h"
 #include "include/hddsupport.h"
 #include "include/appsupport.h"
 
@@ -144,6 +145,7 @@ int gHDDSpindown;
 int gBDMStartMode;
 int gHDDStartMode;
 int gETHStartMode;
+int gUDPFSStartMode;
 int gAPPStartMode;
 int bdmCacheSize;
 int hddCacheSize;
@@ -548,6 +550,8 @@ void initSupport(item_list_t *itemList, int mode, int force_reinit)
         startMode = gBDMStartMode;
     else if (mode == ETH_MODE)
         startMode = gETHStartMode;
+    else if (mode == UDPFS_MODE)
+        startMode = gUDPFSStartMode;
     else if (mode == HDD_MODE)
         startMode = gHDDStartMode;
     else if (mode == APP_MODE)
@@ -558,7 +562,7 @@ void initSupport(item_list_t *itemList, int mode, int force_reinit)
             mod->support = itemList;
             mod->support->owner = mod;
             initMenuForListSupport(mod);
-        } else if (mode == ETH_MODE || mode == HDD_MODE || mode == APP_MODE) {
+        } else if (mode == ETH_MODE || mode == HDD_MODE || mode == APP_MODE || mode == UDPFS_MODE) {
             // 关闭后再开：support已存在不会走initMenuForListSupport，须恢复页面可见
             mod->menuItem.visible = 1;
         }
@@ -639,6 +643,7 @@ static void initAllSupport(int force_reinit)
     // HDD 模块栈须先于网络模块加载，否则 SMB 自动启动时从 APA 启动 APPS 的 ELF 会黑屏
     initSupport(hddGetObject(0), HDD_MODE, force_reinit);
     initSupport(ethGetObject(0), ETH_MODE, force_reinit || (gNetworkStartup >= ERROR_ETH_SMB_CONN));
+    initSupport(udpfsGetObject(0), UDPFS_MODE, force_reinit);
     initSupport(appGetObject(0), APP_MODE, force_reinit);
 }
 
@@ -2098,6 +2103,7 @@ static void _loadConfig(void)
             //    configGetInt(configOPL, CONFIG_OPL_ETH_MODE, &gETHStartMode);
             //}
             configGetInt(configOPL, CONFIG_OPL_ETH_MODE, &gETHStartMode);
+            configGetInt(configOPL, CONFIG_OPL_UDPFS_MODE, &gUDPFSStartMode);
             configGetInt(configOPL, CONFIG_OPL_APP_MODE, &gAPPStartMode);
             configGetInt(configOPL, CONFIG_OPL_ENABLE_USB, &gEnableUSB);
             configGetInt(configOPL, CONFIG_OPL_ENABLE_ILINK, &gEnableILK);
@@ -2269,6 +2275,7 @@ static void _saveConfig()
         //    gETHStartMode = START_MODE_DISABLED;
         //} 
         configSetInt(configOPL, CONFIG_OPL_ETH_MODE, gETHStartMode);
+        configSetInt(configOPL, CONFIG_OPL_UDPFS_MODE, gUDPFSStartMode);
         configSetInt(configOPL, CONFIG_OPL_APP_MODE, gAPPStartMode);
         configSetInt(configOPL, CONFIG_OPL_BDM_CACHE, bdmCacheSize);
         configSetInt(configOPL, CONFIG_OPL_HDD_CACHE, hddCacheSize);
@@ -2984,6 +2991,7 @@ static void setDefaults(void)
     gBDMStartMode = START_MODE_DISABLED;
     gHDDStartMode = START_MODE_DISABLED;
     gETHStartMode = START_MODE_DISABLED;
+    gUDPFSStartMode = START_MODE_DISABLED;
     gAPPStartMode = START_MODE_DISABLED;
 
     gEnableUSB = 0;

@@ -28,6 +28,14 @@ USE_DEV9 = 1
 IOP_INCS += -I../../network/common
 endif
 
+ifeq ($(USE_UDPFS),1)
+IOP_BIN  = udpfs_cdvdman.irx
+IOP_OBJS_DIR = obj.udpfs/
+IOP_OBJS += device-udpfs.o
+IOP_CFLAGS += -DUDPFS_DRIVER
+USE_DEV9 = 1
+endif
+
 ifeq ($(USE_BDM),1)
 IOP_BIN  = bdm_cdvdman.irx
 IOP_OBJS_DIR = obj.bdm/
