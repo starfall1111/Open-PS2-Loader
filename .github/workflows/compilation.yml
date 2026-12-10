@@ -10,7 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: ghcr.io/ps2homebrew/ps2homebrew@sha256:48bf4bc55943c1344a06090c32c361935963e19417da3f7802f3516de7d737c2
+    container: ghcr.io/362053534/ps2homebrew@sha256:7421f0a8291591c3b65d2d34e53e8f3231a72bcc9a84b893e87e2eca7658cd9e
     steps:
     - name: git checkout
       uses: actions/checkout@v6
@@ -76,7 +76,7 @@ jobs:
         extra: [EXTRA_FEATURES=0, EXTRA_FEATURES=1]
         pademu: [PADEMU=0, PADEMU=1]
     runs-on: ubuntu-latest
-    container: ghcr.io/ps2homebrew/ps2homebrew@sha256:48bf4bc55943c1344a06090c32c361935963e19417da3f7802f3516de7d737c2
+    container: ghcr.io/362053534/ps2homebrew@sha256:7421f0a8291591c3b65d2d34e53e8f3231a72bcc9a84b893e87e2eca7658cd9e
     steps:
     - name: git checkout
       uses: actions/checkout@v6
@@ -116,7 +116,7 @@ jobs:
 
   build-lang:
     runs-on: ubuntu-latest
-    container: ghcr.io/ps2homebrew/ps2homebrew@sha256:48bf4bc55943c1344a06090c32c361935963e19417da3f7802f3516de7d737c2
+    container: ghcr.io/362053534/ps2homebrew@sha256:7421f0a8291591c3b65d2d34e53e8f3231a72bcc9a84b893e87e2eca7658cd9e
     steps:
     - name: git checkout
       uses: actions/checkout@v6
@@ -145,9 +145,9 @@ jobs:
       matrix:
         debug: [iopcore_debug, ingame_debug, eesio_debug, iopcore_ppctty_debug, ingame_ppctty_debug, DTL_T10000=1]
         # container_commit: [":main", "@sha256:7df074b3007f918b81f911e8b21fce1f297eff73ca03508064651ce2c8713570"] Replace with desired docker image hash or tag
-        container_commit: ["@sha256:48bf4bc55943c1344a06090c32c361935963e19417da3f7802f3516de7d737c2"]
+        container_commit: ["@sha256:7421f0a8291591c3b65d2d34e53e8f3231a72bcc9a84b893e87e2eca7658cd9e"]
     runs-on: ubuntu-latest
-    container: ghcr.io/ps2homebrew/ps2homebrew${{ matrix.container_commit }}
+    container: ghcr.io/362053534/ps2homebrew${{ matrix.container_commit }}
     steps:
     - name: git checkout
       uses: actions/checkout@v6
