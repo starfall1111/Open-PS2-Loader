@@ -64,7 +64,7 @@ static int udpfs_wait_connected(void)
     return 0;
 }
 
-void DeviceFSInit(void)
+int DeviceFSInit(void)
 {
     modinfo_t info;
 
@@ -74,7 +74,7 @@ void DeviceFSInit(void)
     if (!getModInfo("udpfsfhi", &info)) {
         udpfs_dev_ready = 0;
         DPRINTF("DeviceFSInit: udpfs_fhi not resident -- reads will fail fast\n");
-        return;
+        return 0;
     }
     fp_udpfs_fhi_read = (void *)info.exports[4];
     fp_udpfs_fhi_connected = (void *)info.exports[5];
@@ -82,6 +82,7 @@ void DeviceFSInit(void)
     DPRINTF("Waiting for the UDPFS server (handle %d)...\n", (int)cdvdman_settings.iso_handle);
     udpfs_dev_ready = udpfs_wait_connected();
     DPRINTF("Waiting for the UDPFS server...%s\n", udpfs_dev_ready ? "connected" : "TIMED OUT -- reads will fail fast");
+    return 0;
 }
 
 void DeviceLock(void)
