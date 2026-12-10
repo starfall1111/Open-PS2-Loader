@@ -3618,6 +3618,11 @@ static void _loadConfig()
 
             if (configGetStr(configOPL, CONFIG_OPL_LANGUAGE, &temp))
                 langID = lngFindGuiID(temp);
+            else
+                // First boot with no saved language: default to bundled
+                // Simplified Chinese by name; 0 = built-in English if its
+                // .lng is missing. Same default as lngPublishLanguages.
+                langID = lngDefaultGuiID();
 
             if (configGetInt(configOPL, CONFIG_OPL_SWAP_SEL_BUTTON, &value))
                 gSelectButton = value == 0 ? KEY_CIRCLE : KEY_CROSS;
