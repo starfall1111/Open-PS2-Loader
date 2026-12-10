@@ -13,6 +13,7 @@
 #include "internal.h"
 
 #include "device.h"
+#include "cdvdman_bdm_fragment_rpc.h"
 
 extern struct cdvdman_settings_udpfs cdvdman_settings;
 
@@ -160,4 +161,10 @@ int DeviceReadSectors(u32 lsn, void *buffer, unsigned int sectors)
     SignalSema(udpfs_io_sema);
 
     return rv;
+}
+
+// UDPFS 不走 BDM 碎片表；与 SMB / legacy HDD 一样提供同名空 stub，仅供共用 cdvdfsv 导出表解析。
+void cdvdman_register_bdm_fragment_rpc(SifRpcDataQueue_t *qd)
+{
+    (void)qd;
 }
