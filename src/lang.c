@@ -14,6 +14,12 @@ static int guiLangID = 0;
 static char **lang_strs = internalEnglish;
 static int nValidEntries = LANG_STR_COUNT;
 
+// First-boot default UI language. Matched by language file name (see
+// lngFindGuiID), so the default does not depend on LNG folder scan order; the
+// corresponding file is lang_SChinese.lng in the boot device's LNG folder.
+// When the .lng is absent the lookup returns 0 and the built-in English stays.
+static const char DEFAULT_LANG_NAME[] = "SChinese";
+
 // One language switch at a time. The IO thread switches language when a device with the saved language comes up,
 // or for a queued settings load, and the GUI thread does for the settings. lngLoadFromFile reads the current strings
 // before it takes the GUI lock to swap, so two switches at once would both free that one table, and guiLangID and
@@ -409,6 +415,15 @@ static void lngPublishLanguages(int mode)
     if (configGetStr(configGetByType(CONFIG_OPL), "language_text", &saved)) {
         if (lngSetGuiValue(lngFindGuiID(saved)))
             moduleUpdateMenu(mode, 0, 1);
+    } else {
+        // First boot: no saved language in the config. Default to bundled
+        // Simplified Chinese (matched by name, not by scan order). If its
+        // .lng is missing lngFindGuiID returns 0 and the built-in English
+        // stays. Once the user picks a language in settings the config key
+        // language_text is written, and this branch no longer overrides it.
+        int defaultID = lngFindGuiID(DEFAULT_LANG_NAME);
+        if (defaultID > 0 && lngSetGuiValue(defaultID))
+            moduleUpdateMenu(mode, 0, 1);
     }
 }
 
@@ -544,6 +559,14 @@ int lngFindGuiID(const char *lang)
         }
     }
     return 0;
+}
+
+// GUI id for the first-boot default language, or 0 (built-in English) when
+// lang_SChinese.lng is not present. Exposed so the boot config path applies
+// the same default as lngPublishLanguages.
+int lngDefaultGuiID(void)
+{
+    return lngFindGuiID(DEFAULT_LANG_NAME);
 }
 
 char **lngGetGuiList(void)

@@ -27,6 +27,8 @@ void lngEnd(void);
 int lngSetGuiValue(int langID);
 int lngGetGuiValue(void);
 int lngFindGuiID(const char *lang);
+// First-boot default language GUI id, or 0 when the default .lng is absent.
+int lngDefaultGuiID(void);
 char **lngGetGuiList(void);
 char *lngGetFilePath(int langID);
 

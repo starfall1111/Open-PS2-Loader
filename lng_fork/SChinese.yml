@@ -15,9 +15,9 @@ translations:
   MODE7: Mode 7
   ENABLEIMAGE: PS2RD 金手指镜像
   HINT_ENABLEIMAGE: 为游戏应用预构建的 PS2RD .img 补丁。
-  UDPBD_GAMES: UDPBD Games
+  UDPBD_GAMES: "UDPBD 游戏"
   MMCE: MMCE
-  MMCE_GAMES: MMCE Games
+  MMCE_GAMES: "MMCE 游戏"
   MMCEMODE: MMCE 启动模式
   MMCE_PREFIX: MMCE 前缀路径
   MMCE_SLOT: MMCE 卡槽
